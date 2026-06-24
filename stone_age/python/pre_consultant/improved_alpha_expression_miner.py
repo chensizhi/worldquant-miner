@@ -1,14 +1,23 @@
+import sys
+from pathlib import Path
+
+# Add project root to path for shared module access
+_project_root = Path(__file__).resolve().parent.parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
 import argparse
 import requests
 import json
 import os
 import re
 from time import sleep
-from requests.auth import HTTPBasicAuth
 from typing import List, Dict, Tuple
 import time
 import logging
 import random
+
+from shared.auth import WorldQuantAuth
 
 # Configure logging at the top of the file
 logging.basicConfig(
@@ -24,30 +33,16 @@ logger = logging.getLogger(__name__)
 class ImprovedAlphaExpressionMiner:
     def __init__(self, credentials_path: str):
         logger.info("Initializing ImprovedAlphaExpressionMiner")
-        self.sess = requests.Session()
-        # Set longer timeouts
-        self.sess.timeout = (30, 300)  # (connect_timeout, read_timeout)
-        self.setup_auth(credentials_path)
+        self._auth = WorldQuantAuth(credentials_path=credentials_path, timeout=(30, 300))
+        self.sess = self._auth.session
         self.request_count = 0
         self.last_request_time = 0
         self.rate_limit_delay = 15  # seconds between requests
-        
+
     def setup_auth(self, credentials_path: str) -> None:
         """Set up authentication with WorldQuant Brain."""
-        logger.info(f"Loading credentials from {credentials_path}")
-        with open(credentials_path) as f:
-            credentials = json.load(f)
-        
-        username, password = credentials
-        self.sess.auth = HTTPBasicAuth(username, password)
-        
-        logger.info("Authenticating with WorldQuant Brain...")
-        response = self.sess.post('https://api.worldquantbrain.com/authentication')
-        logger.info(f"Authentication response status: {response.status_code}")
-        
-        if response.status_code != 201:
-            logger.error(f"Authentication failed: {response.text}")
-            raise Exception(f"Authentication failed: {response.text}")
+        self._auth = WorldQuantAuth(credentials_path=credentials_path, timeout=(30, 300))
+        self.sess = self._auth.session
         logger.info("Authentication successful")
 
     def rate_limit_wait(self):

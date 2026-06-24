@@ -1,9 +1,16 @@
+import sys
+from pathlib import Path
+
+# Add project root to path for shared module access
+_project_root = Path(__file__).resolve().parent.parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
 import argparse
 import requests
 import json
 import os
 from time import sleep
-from requests.auth import HTTPBasicAuth
 from typing import List, Dict
 import time
 import logging
@@ -11,6 +18,8 @@ from queue import Queue
 from threading import Thread
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import random
+
+from shared.auth import WorldQuantAuth
 
 # Configure logger
 logger = logging.getLogger(__name__)
@@ -167,24 +176,17 @@ class RetryQueue:
 
 class Alpha101Tester:
     def __init__(self, credentials_path: str):
-        self.sess = requests.Session()
-        self.setup_auth(credentials_path)
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
         self.results = []
         self.pending_results = {}
         self.executor = ThreadPoolExecutor(max_workers=3)
         self.retry_queue = RetryQueue(self)
-    
+
     def setup_auth(self, credentials_path: str) -> None:
         """Set up authentication with WorldQuant Brain."""
-        with open(credentials_path) as f:
-            credentials = json.load(f)
-        
-        username, password = credentials
-        self.sess.auth = HTTPBasicAuth(username, password)
-        
-        response = self.sess.post('https://api.worldquantbrain.com/authentication')
-        if response.status_code != 201:
-            raise Exception(f"Authentication failed: {response.text}")
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
         logger.info("Successfully authenticated with WorldQuant Brain")
 
     def _test_alpha_impl(self, expression: str) -> Dict:

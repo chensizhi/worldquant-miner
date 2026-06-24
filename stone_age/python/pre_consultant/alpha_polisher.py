@@ -1,13 +1,22 @@
+import sys
+from pathlib import Path
+
+# Add project root to path for shared module access
+_project_root = Path(__file__).resolve().parent.parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
 import argparse
 import requests
 import json
 import os
 from time import sleep
-from requests.auth import HTTPBasicAuth
 from typing import List, Dict
 import time
 import logging
 import re
+
+from shared.auth import WorldQuantAuth
 
 # Configure logger with more detailed format
 logging.basicConfig(
@@ -27,34 +36,18 @@ logger.addHandler(console_handler)
 class AlphaPolisher:
     def __init__(self, credentials_path: str, moonshot_api_key: str):
         logger.info("Initializing AlphaPolisher...")
-        self.sess = requests.Session()
         self.credentials_path = credentials_path
-        self.setup_auth(credentials_path)
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
         self.moonshot_api_key = moonshot_api_key
         self.operators = self.fetch_operators()
         logger.info("AlphaPolisher initialized successfully")
-        
+
     def setup_auth(self, credentials_path: str) -> None:
         """Set up authentication with WorldQuant Brain."""
-        logger.info(f"Loading credentials from {credentials_path}")
-        try:
-            with open(credentials_path) as f:
-                credentials = json.load(f)
-            
-            username, password = credentials
-            self.sess.auth = HTTPBasicAuth(username, password)
-            
-            logger.info("Authenticating with WorldQuant Brain...")
-            response = self.sess.post('https://api.worldquantbrain.com/authentication')
-            logger.debug(f"Authentication response status: {response.status_code}")
-            logger.debug(f"Authentication response: {response.text[:500]}...")
-            
-            if response.status_code != 201:
-                raise Exception(f"Authentication failed: {response.text}")
-            logger.info("Authentication successful")
-        except Exception as e:
-            logger.error(f"Authentication failed: {str(e)}")
-            raise
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
+        logger.info("Authentication successful")
 
     def fetch_operators(self) -> Dict:
         """Fetch available operators from WorldQuant Brain API."""

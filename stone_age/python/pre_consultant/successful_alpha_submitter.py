@@ -1,32 +1,35 @@
+import sys
+from pathlib import Path
+
+# Add project root to path for shared module access
+_project_root = Path(__file__).resolve().parent.parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
 import requests
 import json
 import logging
 import time
 import os
-from requests.auth import HTTPBasicAuth
 from typing import List, Dict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import argparse
+
+from shared.auth import WorldQuantAuth
+from shared.credentials import load_credentials
 
 # Configure logger
 logger = logging.getLogger(__name__)
 
 class AlphaSubmitter:
     def __init__(self, credentials_path: str):
-        self.sess = requests.Session()
-        self.setup_auth(credentials_path)
-        
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
+
     def setup_auth(self, credentials_path: str) -> None:
         """Set up authentication with WorldQuant Brain."""
-        with open(credentials_path) as f:
-            credentials = json.load(f)
-        
-        username, password = credentials
-        self.sess.auth = HTTPBasicAuth(username, password)
-        
-        response = self.sess.post('https://api.worldquantbrain.com/authentication')
-        if response.status_code != 201:
-            raise Exception(f"Authentication failed: {response.text}")
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
         logger.info("Successfully authenticated with WorldQuant Brain")
 
     def fetch_successful_alphas(self, offset: int = 0, limit: int = 10) -> Dict:
