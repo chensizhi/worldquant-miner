@@ -87,14 +87,25 @@ class CodeEvaluator:
             spec = importlib.util.spec_from_loader(module_name, loader=None)
             module = importlib.util.module_from_spec(spec)
             
-            # Execute in isolated namespace
+            # Execute in isolated namespace with restricted builtins
+            safe_builtins = {
+                k: v for k, v in __builtins__.items()
+                if k not in ('exec', 'eval', 'compile', '__import__', 'open',
+                             'input', 'breakpoint', 'exit', 'quit')
+            } if isinstance(__builtins__, dict) else {
+                k: getattr(__builtins__, k) for k in dir(__builtins__)
+                if k not in ('exec', 'eval', 'compile', '__import__', 'open',
+                             'input', 'breakpoint', 'exit', 'quit')
+                and not k.startswith('_')
+            }
             exec_globals = {
                 '__name__': module_name,
                 '__file__': f'<generated:{module_name}>',
-                '__package__': None
+                '__package__': None,
+                '__builtins__': safe_builtins
             }
             
-            exec(code, exec_globals)
+            exec(code, exec_globals)  # noqa: S102
             result.import_success = True
             self.sandbox_modules[module_name] = exec_globals
             

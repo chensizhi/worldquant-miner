@@ -7,7 +7,9 @@ import os
 from typing import Optional
 
 # Security configuration
-SECRET_KEY = os.getenv("JWT_SECRET", "your-super-secret-jwt-key")
+SECRET_KEY = os.getenv("JWT_SECRET")
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET environment variable must be set")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
@@ -68,9 +70,11 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 def authenticate_user(username: str, password: str) -> bool:
     """Authenticate a user with username and password"""
-    # For demo purposes, hardcoded credentials
-    # In production, this should check against a database
-    if username == "admin" and password == "admin123":
+    expected_username = os.getenv("ADMIN_USERNAME")
+    expected_password = os.getenv("ADMIN_PASSWORD")
+    if not expected_username or not expected_password:
+        raise RuntimeError("ADMIN_USERNAME and ADMIN_PASSWORD environment variables must be set")
+    if username == expected_username and password == expected_password:
         return True
     return False
 
