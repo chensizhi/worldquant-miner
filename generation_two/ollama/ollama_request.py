@@ -57,8 +57,8 @@ def call_ollama_library(
                     return response.message.content.strip()
                 elif hasattr(response, 'get'):
                     return response.get('message', {}).get('content', '').strip()
-            except Exception:
-                pass
+            except (AttributeError, TypeError, KeyError) as e:
+                logger.debug(f"Failed to extract content from ChatResponse object: {e}")
         
         return None
     except Exception as e:

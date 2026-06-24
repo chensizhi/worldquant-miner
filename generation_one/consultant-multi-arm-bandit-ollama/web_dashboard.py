@@ -380,14 +380,14 @@ def get_ollama_status():
         import requests
         response = requests.get('http://localhost:11434/api/tags', timeout=5)
         return response.status_code == 200
-                    except:
+    except (requests.RequestException, OSError):
         return False
 
 def get_orchestrator_status():
     """Check if alpha orchestrator is running."""
     try:
         return os.path.exists('orchestrator_state.json')
-                        except:
+    except OSError:
         return False
 
 def get_mining_stats():
@@ -404,7 +404,7 @@ def get_mining_stats():
                     'current_cycle': state.get('current_cycle', 0),
                     'total_cycles': state.get('total_cycles', 0)
                 }
-        except Exception as e:
+    except (json.JSONDecodeError, IOError, OSError):
         pass
     
     return {
@@ -431,10 +431,10 @@ def get_ollama_info():
                 'available_models': models,
                 'last_update': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             }
-        except Exception as e:
+    except (requests.RequestException, OSError):
         pass
-            
-            return {
+
+    return {
         'current_model': 'Unknown',
         'model_loaded': False,
         'available_models': [],

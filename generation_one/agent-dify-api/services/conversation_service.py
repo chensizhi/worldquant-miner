@@ -132,8 +132,8 @@ class ConversationService:
                 app_model.tenant_id, message.query, conversation.id, app_model.id
             )
             conversation.name = name
-        except:
-            pass
+        except Exception:
+            pass  # Non-critical: conversation rename failure should not block the flow
 
         db.session.commit()
 

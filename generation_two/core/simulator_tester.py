@@ -459,7 +459,7 @@ class SimulatorTester:
                 time.sleep(5)  # Check every 5 seconds for better progress tracking
                 
             except Exception as e:
-                logger.error(f"Error monitoring simulation {progress_url}: {e}")
+                logger.error(f"Error monitoring simulation {progress_url}: {type(e).__name__}: {e}")
                 time.sleep(10)
         
         # Timeout

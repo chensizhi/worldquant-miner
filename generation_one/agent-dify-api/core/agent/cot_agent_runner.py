@@ -397,7 +397,7 @@ class CotAgentRunner(BaseAgentRunner, ABC):
                             action_input=json.loads(message.tool_calls[0].function.arguments),
                         )
                         current_scratchpad.action_str = json.dumps(current_scratchpad.action.to_dict())
-                    except:
+                    except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
                         pass
             elif isinstance(message, ToolPromptMessage):
                 if current_scratchpad:

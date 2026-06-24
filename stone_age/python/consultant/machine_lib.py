@@ -228,8 +228,8 @@ class WorldQuantBrain:
                 return pc
             else:
                 return "fail"
-        except:
-            print("catch: %s"%(alpha_id))
+        except (KeyError, ValueError, TypeError, requests.RequestException) as e:
+            logging.warning(f"Error checking submission for alpha {alpha_id}: {e}")
             return "error"
             
     def get_vec_fields(self, fields):
@@ -370,8 +370,8 @@ class WorldQuantBrain:
                                 decay_alphas.append(rec)
                             else:
                                 next_alphas.append(rec)
-                except:
-                    print("%d finished re-login"%i)
+                except (KeyError, TypeError, requests.RequestException) as e:
+                    logging.warning(f"Error at offset {i}, re-logging in: {e}")
                     self.login()
 
         output_dict = {"next" : next_alphas, "decay" : decay_alphas}

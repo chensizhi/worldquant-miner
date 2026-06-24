@@ -215,7 +215,7 @@ class BacktestStorage:
             try:
                 with open(log_file, 'w') as f:
                     f.write('')
-            except:
+            except OSError:
                 pass  # Ignore if we can't create the marker file
     
     def store_result(self, result) -> bool:
@@ -748,7 +748,7 @@ class BacktestStorage:
                 if record.get('metadata'):
                     try:
                         record['metadata'] = json.loads(record['metadata'])
-                    except:
+                    except (json.JSONDecodeError, TypeError):
                         pass
                 knowledge.append(record)
             
@@ -891,17 +891,17 @@ class BacktestStorage:
                 if record.get('operator_sequence'):
                     try:
                         record['operator_sequence'] = json.loads(record['operator_sequence'])
-                    except:
+                    except (json.JSONDecodeError, TypeError):
                         pass
                 if record.get('field_types'):
                     try:
                         record['field_types'] = json.loads(record['field_types'])
-                    except:
+                    except (json.JSONDecodeError, TypeError):
                         pass
                 if record.get('metadata'):
                     try:
                         record['metadata'] = json.loads(record['metadata'])
-                    except:
+                    except (json.JSONDecodeError, TypeError):
                         pass
                 patterns.append(record)
             

@@ -188,8 +188,8 @@ class CyberpunkGUI:
             # Clean up temp file after generator reads it
             try:
                 os.unlink(temp_cred_file.name)
-            except:
-                pass
+            except OSError as e:
+                logger.debug(f"Failed to clean up temp credential file: {e}")
                 
         except Exception as e:
             logger.error(f"Failed to initialize generator: {e}", exc_info=True)

@@ -70,8 +70,8 @@ class CorrelationTracker:
                         corr_data = json.loads(row[0])
                         if isinstance(corr_data, dict):
                             correlations.update(corr_data)
-                    except:
-                        pass
+                    except (json.JSONDecodeError, TypeError, ValueError) as e:
+                        logger.debug(f"Failed to parse correlation data: {e}")
             
             # Find correlation between the two alphas
             correlation = None

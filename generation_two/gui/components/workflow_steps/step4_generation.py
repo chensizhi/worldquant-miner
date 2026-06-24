@@ -9,6 +9,7 @@ from typing import List, Dict
 import logging
 import time
 import threading
+import requests
 
 from ...theme import COLORS, FONTS, STYLES
 
@@ -810,10 +811,10 @@ Generate a valid FASTEXPR expression that uses operator(data_field, parameters) 
                                                     f'https://api.worldquantbrain.com/simulations/{sim_id}',
                                                     timeout=5
                                                 )
-                                            except:
-                                                pass  # Ignore deletion errors
-                                    except:
-                                        pass
+                                            except (requests.RequestException, OSError) as del_err:
+                                                logger.debug(f"Failed to delete test simulation {sim_id}: {del_err}")
+                                    except (IndexError, ValueError) as parse_err:
+                                        logger.debug(f"Failed to parse simulation ID from progress URL: {parse_err}")
                                 self._log_to_gen_slot(primary_slot_id, "✅ WorldQuant compilation successful")
                                 logger.info(f"[Step 4] Slot {primary_slot_id+1}: ✅ WorldQuant compilation verified for template {template_index+1}")
                             else:
@@ -822,8 +823,8 @@ Generate a valid FASTEXPR expression that uses operator(data_field, parameters) 
                                 try:
                                     error_json = test_response.json()
                                     worldquant_error = error_json.get('message', worldquant_error)
-                                except:
-                                    pass
+                                except (ValueError, KeyError):
+                                    pass  # Response body is not JSON, use raw text
                                 
                                 self._log_to_gen_slot(primary_slot_id, f"❌ WorldQuant error: {worldquant_error[:50]}...")
                                 logger.warning(f"[Step 4] Slot {primary_slot_id+1}: WorldQuant compilation failed: {worldquant_error[:100]}")
@@ -908,20 +909,20 @@ Generate a valid FASTEXPR expression that uses operator(data_field, parameters) 
                                                         if sim_id:
                                                             try:
                                                                 sess.delete(f'https://api.worldquantbrain.com/simulations/{sim_id}', timeout=5)
-                                                            except:
-                                                                pass
-                                                    except:
-                                                        pass
+                                                            except (requests.RequestException, OSError) as del_err:
+                                                                logger.debug(f"Failed to delete test simulation {sim_id}: {del_err}")
+                                                    except (IndexError, ValueError) as parse_err:
+                                                        logger.debug(f"Failed to parse simulation ID from progress URL: {parse_err}")
                                                 logger.info(f"[Step 4] Slot {primary_slot_id+1}: ✅ Fixed template passed WorldQuant!")
                                             else:
                                                 worldquant_error = retest_response.text
                                                 try:
                                                     error_json = retest_response.json()
                                                     worldquant_error = error_json.get('message', worldquant_error)
-                                                except:
-                                                    pass
-                                        except Exception:
-                                            pass  # If retest fails, continue with original error
+                                                except (ValueError, KeyError):
+                                                    pass  # Response body is not JSON, use raw text
+                                        except Exception as retest_err:
+                                            logger.debug(f"Retest failed, continuing with original error: {retest_err}")
                             
                             # If still not valid, try traditional validation fixing
                             if not worldquant_valid:
@@ -975,20 +976,20 @@ Generate a valid FASTEXPR expression that uses operator(data_field, parameters) 
                                                         if sim_id:
                                                             try:
                                                                 sess.delete(f'https://api.worldquantbrain.com/simulations/{sim_id}', timeout=5)
-                                                            except:
-                                                                pass
-                                                    except:
-                                                        pass
+                                                            except (requests.RequestException, OSError) as del_err:
+                                                                logger.debug(f"Failed to delete test simulation {sim_id}: {del_err}")
+                                                    except (IndexError, ValueError) as parse_err:
+                                                        logger.debug(f"Failed to parse simulation ID from progress URL: {parse_err}")
                                                 logger.info(f"[Step 4] Slot {primary_slot_id+1}: ✅ Fixed template passed WorldQuant!")
                                             else:
                                                 worldquant_error = retest_response.text
                                                 try:
                                                     error_json = retest_response.json()
                                                     worldquant_error = error_json.get('message', worldquant_error)
-                                                except:
-                                                    pass
-                                        except Exception:
-                                            pass
+                                                except (ValueError, KeyError):
+                                                    pass  # Response body is not JSON, use raw text
+                                        except Exception as retest_err:
+                                            logger.debug(f"Traditional fix retest failed: {retest_err}")
                                 else:
                                     # Couldn't fix - mark as failed
                                     completed_count['failed'] += 1
@@ -1339,7 +1340,7 @@ Generate a valid FASTEXPR expression that uses operator(data_field, parameters) 
                     if width <= 1 or height <= 1:
                         width = 100
                         height = 12
-                except:
+                except (AttributeError, RuntimeError):
                     width = 100
                     height = 12
             

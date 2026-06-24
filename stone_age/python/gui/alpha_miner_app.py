@@ -2082,7 +2082,7 @@ For security, consider using an API token instead of your password when availabl
                     try:
                         error_detail = response.json()
                         error_msg += f": {str(error_detail)}"
-                    except:
+                    except (ValueError, KeyError):
                         error_msg += f": {response.text[:200]}"
                     raise Exception(error_msg)
                     

@@ -858,7 +858,7 @@ class Step5Simulation:
                     try:
                         width = canvas.winfo_width()
                         height = canvas.winfo_height()
-                    except:
+                    except (AttributeError, RuntimeError):
                         width = 100
                         height = 12
                     
