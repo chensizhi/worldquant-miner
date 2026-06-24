@@ -325,7 +325,7 @@ class ExpressionCompiler:
             # Literal value
             try:
                 value = float(ast.value) if '.' in ast.value else int(ast.value)
-            except:
+            except (ValueError, TypeError):
                 value = ast.value
             return IRNode(
                 node_type='literal',

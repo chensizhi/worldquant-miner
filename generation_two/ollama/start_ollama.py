@@ -121,10 +121,10 @@ def pull_model(model_name: str = "qwen2.5-coder:32b"):
                 # Decode with error handling
                 try:
                     line = raw_line.decode('utf-8', errors='replace').strip()
-                except:
+                except (UnicodeDecodeError, AttributeError):
                     try:
                         line = raw_line.decode('latin-1', errors='replace').strip()
-                    except:
+                    except (UnicodeDecodeError, AttributeError):
                         continue
                 
                 if not line:

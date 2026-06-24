@@ -369,7 +369,7 @@ class AppService:
                         if provider is None:
                             raise ValueError(f"provider not found for tool {tool_name}")
                         meta["tool_icons"][tool_name] = json.loads(provider.icon)
-                    except:
+                    except (json.JSONDecodeError, ValueError, TypeError):
                         meta["tool_icons"][tool_name] = {"background": "#252525", "content": "\ud83d\ude01"}
 
         return meta

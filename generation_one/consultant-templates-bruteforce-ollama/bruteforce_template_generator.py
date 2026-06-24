@@ -585,7 +585,8 @@ class BruteforceTemplateGenerator:
                         sample_fields.append(field['id'])
                 if len(sample_fields) >= 15:  # Enough samples
                     break
-            except:
+            except Exception as e:
+                logger.debug(f"Failed to get fields for region {region}: {e}")
                 continue
         
         # Fallback to common field names if no API data available
@@ -945,8 +946,8 @@ Generate a new template:"""
                             new_template = data['template']
                         elif 'templates' in data and data['templates']:
                             new_template = data['templates'][0]
-                    except:
-                        pass
+                    except (json.JSONDecodeError, KeyError):
+                        pass  # Not JSON or unexpected format, use raw response
                 
                 # Clean up the template
                 new_template = new_template.strip().strip('"').strip("'")
@@ -1331,7 +1332,8 @@ Generate a new template:"""
                                 break
                         if template_region:
                             break
-                    except:
+                    except Exception as e:
+                        logger.debug(f"Failed to check fields for region {region}: {e}")
                         continue
             
             if not template_region:

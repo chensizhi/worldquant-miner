@@ -245,7 +245,7 @@ class ClusterAnalyzer:
                     'power_pool': power_pool,
                     'prod': prod
                 }
-            except:
+            except (json.JSONDecodeError, KeyError, TypeError):
                 continue
         
         # Cluster by correlation similarity

@@ -29,6 +29,6 @@ def handle(sender, **kwargs):
                     identity_id=f"WORKFLOW.{app.id}.{node_data.get('id')}",
                 )
                 manager.delete_tool_parameters_cache()
-            except:
-                # tool dose not exist
+            except Exception:
+                # tool does not exist
                 pass

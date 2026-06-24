@@ -1274,8 +1274,8 @@ FIXED EXPRESSION:"""
                         ast, _ = self.parser.parse(template)
                         if ast:
                             ast_pattern = self._extract_ast_structure(ast)
-                    except:
-                        pass
+                    except Exception as e:
+                        logger.debug(f"AST parsing failed for template during error learning: {e}")
                 
                 logger.info(f"📚 Calling store_compiler_knowledge for operator: {operator_name}, replacement: {replacement}")
                 logger.info(f"📚 Database path: {self.db_path}")

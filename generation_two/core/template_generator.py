@@ -288,8 +288,8 @@ class TemplateGenerator:
                 region_fields = self.get_data_fields_for_region(region)
                 if region_fields:
                     available_fields = region_fields
-            except:
-                pass  # Non-critical, continue without fields
+            except Exception as e:
+                logger.debug(f"Non-critical: failed to get data fields for region {region}: {e}")
             
             template = self.ollama_manager.generate_template(
                 prompt,
@@ -322,8 +322,8 @@ class TemplateGenerator:
                         region_fields = self.get_data_fields_for_region(region)
                         if region_fields:
                             available_fields = region_fields
-                    except:
-                        pass
+                    except Exception as e:
+                        logger.debug(f"Non-critical: failed to get data fields for region {region} on retry: {e}")
                     
                     template = self.ollama_manager.generate_template(
                         prompt + "\n\nIMPORTANT: Avoid generating expressions similar to recent ones.",

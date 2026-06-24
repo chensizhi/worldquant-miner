@@ -269,7 +269,7 @@ class DuplicateDetector:
                 operators = json.loads(row[0]) if row[0] else []
                 for op in operators:
                     operator_counts[op] = operator_counts.get(op, 0) + 1
-            except:
+            except (json.JSONDecodeError, TypeError):
                 continue
         
         return operator_counts

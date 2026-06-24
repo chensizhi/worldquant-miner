@@ -3430,8 +3430,8 @@ RESPONSE FORMAT:
                             fields_data = json.load(f)
                             for field in fields_data:
                                 field_types[field['id']] = field.get('type', 'REGULAR')
-                    except:
-                        pass
+                    except (json.JSONDecodeError, KeyError, IOError):
+                        pass  # Non-critical: field cache unavailable
                 
                 # Replace VECTOR fields with selected MATRIX/REGULAR fields
                 field_pattern = r'\b([a-zA-Z_][a-zA-Z0-9_]*)\b'
@@ -3469,7 +3469,7 @@ RESPONSE FORMAT:
                     fields_data = json.load(f)
                     for field in fields_data:
                         field_types[field['id']] = field.get('type', 'REGULAR')
-            except:
+            except (json.JSONDecodeError, KeyError, IOError):
                 return False
         
         # Extract all field references from template
@@ -3507,8 +3507,8 @@ RESPONSE FORMAT:
                     for field in fields_data:
                         if field.get('type') in ['REGULAR', 'MATRIX']:  # Only non-VECTOR fields
                             available_fields.append(field['id'])
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, IOError):
+                pass  # Non-critical: field cache unavailable
         
         if not available_fields:
             logger.warning(f"⚠️ No replacement fields available for {region}")
@@ -3565,8 +3565,8 @@ RESPONSE FORMAT: Answer with only "YES" or "NO"
                                 fields_data = json.load(f)
                                 for field in fields_data:
                                     field_types[field['id']] = field.get('type', 'REGULAR')
-                        except:
-                            pass
+                        except (json.JSONDecodeError, KeyError, IOError):
+                            pass  # Non-critical: field cache unavailable
                     
                     # Replace first VECTOR field with first available MATRIX/REGULAR field
                     for word in all_words:
@@ -3627,7 +3627,7 @@ RESPONSE FORMAT: Answer with only "YES" or "NO"
                         for field in fields_data:
                             if field['id'] == field_id:
                                 return field.get('type', 'REGULAR')
-            except:
+            except (json.JSONDecodeError, KeyError, IOError):
                 continue
         return 'REGULAR'  # Default to REGULAR if not found
     
@@ -3649,7 +3649,7 @@ RESPONSE FORMAT: Answer with only "YES" or "NO"
                                     matrix_fields.append(field['id'])
                                 elif len(matrix_fields) < 10:  # Keep some general MATRIX fields as backup
                                     matrix_fields.append(field['id'])
-            except:
+            except (json.JSONDecodeError, KeyError, IOError):
                 continue
         
         return matrix_fields[:5]  # Return top 5 suggestions
@@ -3861,8 +3861,8 @@ RESPONSE FORMAT: Answer with only "YES" or "NO"
                     fields_data = json.load(f)
                     for field in fields_data:
                         field_types[field['id']] = field.get('type', 'REGULAR')
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, IOError):
+                pass  # Non-critical: field cache unavailable
         
         # Find all fields in the template
         field_pattern = r'\b([a-zA-Z_][a-zA-Z0-9_]*)\b'
@@ -3957,8 +3957,8 @@ RESPONSE FORMAT: Answer with only "YES" or "NO"
                     fields_data = json.load(f)
                     for field in fields_data:
                         field_types[field['id']] = field.get('type', 'REGULAR')
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, IOError):
+                pass  # Non-critical: field cache unavailable
         
         # Find all fields in the template
         field_pattern = r'\b([a-zA-Z_][a-zA-Z0-9_]*)\b'
@@ -4053,8 +4053,8 @@ RESPONSE FORMAT: Answer with only "YES" or "NO"
                     fields_data = json.load(f)
                     for field in fields_data:
                         field_types[field['id']] = field.get('type', 'REGULAR')
-            except:
-                pass
+            except (json.JSONDecodeError, KeyError, IOError):
+                pass  # Non-critical: field cache unavailable
         
         # Find all data fields in the template
         field_pattern = r'\b([a-zA-Z_][a-zA-Z0-9_]*)\b'

@@ -17,8 +17,8 @@ if sys.platform == "win32":
     try:
         sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
         sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
-    except:
-        pass
+    except (AttributeError, IOError):
+        pass  # If already wrapped, ignore
 
 def format_size(size_bytes):
     """Format bytes to human readable"""
@@ -77,10 +77,10 @@ def monitor_ollama_pull(model_name):
             for raw_line in process.stdout:
                 try:
                     line = raw_line.decode('utf-8', errors='replace').strip()
-                except:
+                except (UnicodeDecodeError, AttributeError):
                     try:
                         line = raw_line.decode('latin-1', errors='replace').strip()
-                    except:
+                    except (UnicodeDecodeError, AttributeError):
                         continue
                 
                 if not line:

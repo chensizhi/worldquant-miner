@@ -209,7 +209,8 @@ class AlphaDashboard:
                                     "message": line,
                                     "type": "unknown"
                                 })
-                        except:
+                        except (ValueError, IndexError) as e:
+                            logger.debug(f"Failed to parse log line: {e}")
                             activities.append({
                                 "timestamp": datetime.now().isoformat(),
                                 "message": line,
@@ -232,7 +233,8 @@ class AlphaDashboard:
                                             "message": message,
                                             "type": "info" if "INFO" in message else "error" if "ERROR" in message else "warning" if "WARNING" in message else "debug"
                                         })
-                                except:
+                                except (ValueError, IndexError) as e:
+                                    logger.debug(f"Failed to parse local log line: {e}")
                                     activities.append({
                                         "timestamp": datetime.now().isoformat(),
                                         "message": line,
@@ -267,7 +269,8 @@ class AlphaDashboard:
                             data = json.load(f)
                             if data and len(data) > 0:
                                 stats["successful_alphas"] += 1
-                    except:
+                    except (json.JSONDecodeError, IOError, OSError) as e:
+                        logger.debug(f"Failed to read alpha result file {file}: {e}")
                         stats["failed_alphas"] += 1
                 
                 # Count last 24 hours
@@ -281,8 +284,8 @@ class AlphaDashboard:
                                 data = json.load(f)
                                 if data and len(data) > 0:
                                     stats["last_24h_successful"] += 1
-                        except:
-                            pass
+                        except (json.JSONDecodeError, IOError, OSError):
+                            pass  # Non-critical: just skip this file for 24h stats
                             
         except Exception as e:
             logger.warning(f"Could not get statistics: {e}")
@@ -314,8 +317,8 @@ class AlphaDashboard:
                     with open(self.log_file, 'r') as f:
                         lines_list = f.readlines()
                         logs = lines_list[-lines:] if len(lines_list) > lines else lines_list
-            except:
-                pass
+            except (IOError, OSError) as e:
+                logger.debug(f"Failed to read fallback log file: {e}")
         
         return [line.strip() for line in logs if line.strip()]
     

@@ -479,8 +479,8 @@ class DatabasePanel:
                                             flat_field = flatten_field(field_obj)
                                             all_columns.update(flat_field.keys())
                                             flattened_rows.append((row, flat_field))
-                                        except:
-                                            pass
+                                        except (json.JSONDecodeError, TypeError, KeyError) as e:
+                                            logger.debug(f"Failed to parse JSON field data: {e}")
                                 
                                 # Define column order (important fields first)
                                 column_order = [
@@ -566,8 +566,8 @@ class DatabasePanel:
             try:
                 cursor.close()
                 conn.close()
-            except:
-                pass
+            except (sqlite3.Error, AttributeError) as e:
+                logger.debug(f"Error closing database connection: {e}")
             viz_window.destroy()
         
         # Bind window close event
