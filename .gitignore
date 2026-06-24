@@ -20,6 +20,8 @@ credential.txt
 
 *.log
 .env
+.env.*
+!.env.example
 *batch_*.html
 
 data_fields_cache_*.json

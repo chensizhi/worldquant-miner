@@ -393,7 +393,7 @@ Generate variations that maintain the core logic but use different:
 - Operator combinations"""
 
             headers = {
-                'Authorization': f'Bearer sk-JsVxgGzJRBSrVHmguOFVexBGDsR7VcN0GDMYm32G2EbzMuf6',
+                'Authorization': f'Bearer {os.environ.get("MOONSHOT_API_KEY", "")}',
                 'Content-Type': 'application/json'
             }
 
