@@ -1,3 +1,11 @@
+import sys
+from pathlib import Path
+
+# Add project root to path for shared module access
+_project_root = Path(__file__).resolve().parent.parent.parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
 import json
 import re
 import time
@@ -6,12 +14,12 @@ import logging
 import os
 from itertools import product
 import requests
-from requests.auth import HTTPBasicAuth
 from typing import List, Dict, Tuple
 from time import sleep
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
-import threading
+
+from shared.auth import WorldQuantAuth
+from shared.rate_limiter import RateLimiter
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,49 +30,18 @@ logging.basicConfig(
     ]
 )
 
-class RateLimiter:
-    def __init__(self, max_requests: int = 10, time_window: int = 60):
-        self.max_requests = max_requests
-        self.time_window = time_window  # in seconds
-        self.requests = []
-        self.lock = threading.Lock()
-        
-    def can_make_request(self) -> bool:
-        now = datetime.now()
-        with self.lock:
-            # Remove old requests
-            self.requests = [t for t in self.requests 
-                           if t > now - timedelta(seconds=self.time_window)]
-            
-            if len(self.requests) < self.max_requests:
-                self.requests.append(now)
-                return True
-            return False
-            
-    def wait_for_slot(self):
-        while not self.can_make_request():
-            sleep(1)
 
 class PromisingAlphaMiner:
     def __init__(self, credentials_path: str):
-        self.sess = requests.Session()
-        self.setup_auth(credentials_path)
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
         self.rate_limiter = RateLimiter(max_requests=8, time_window=60)
         self.executor = ThreadPoolExecutor(max_workers=4)
-        
+
     def setup_auth(self, credentials_path: str) -> None:
         """Set up authentication with WorldQuant Brain."""
-        logging.info(f"Loading credentials from {credentials_path}")
-        with open(credentials_path) as f:
-            credentials = json.load(f)
-        
-        username, password = credentials
-        self.sess.auth = HTTPBasicAuth(username, password)
-        
-        logging.info("Authenticating with WorldQuant Brain...")
-        response = self.sess.post('https://api.worldquantbrain.com/authentication')
-        if response.status_code != 201:
-            raise Exception(f"Authentication failed: {response.text}")
+        self._auth = WorldQuantAuth(credentials_path=credentials_path)
+        self.sess = self._auth.session
 
     def parse_expression(self, expression: str) -> Tuple[List[Tuple[int, int]], List[int]]:
         """Parse expression to find numeric parameters and their positions."""
